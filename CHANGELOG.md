@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.2-1.0.10
+
+- Added instance-wide datapacks and TOML policies for default selection, required packs and
+  conflict priority. Local resource packs support required selection, ordered pins and
+  per-pack compatibility overrides.
+
 ## 26.2-1.0.9
 
 - Ported Modpack Assistant to Minecraft 26.2 and NeoForge 26.2.0.95.
