@@ -2,6 +2,8 @@ package com.breakinblocks.modpackassistant;
 
 import com.breakinblocks.modpackassistant.config.MAClientConfig;
 import com.breakinblocks.modpackassistant.config.MAConfig;
+import com.breakinblocks.modpackassistant.config.PackConfig;
+import com.breakinblocks.modpackassistant.packs.PackPolicySource;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -21,6 +23,8 @@ public class ModpackAssistant {
     }
 
     public ModpackAssistant(IEventBus eventBus, ModContainer container, Dist dist) {
+        container.registerConfig(ModConfig.Type.STARTUP, PackConfig.SPEC, PackConfig.FILE);
+        eventBus.addListener(PackPolicySource::register);
         container.registerConfig(ModConfig.Type.COMMON, MAConfig.SPEC);
         if (dist.isClient()) {
             container.registerConfig(ModConfig.Type.CLIENT, MAClientConfig.SPEC);

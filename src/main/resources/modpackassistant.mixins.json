@@ -3,8 +3,16 @@
   "minVersion": "0.8",
   "package": "com.breakinblocks.modpackassistant.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DataPackCommandMixin",
+    "PackRepositoryMixin",
+    "ReloadCommandMixin",
+    "ServerPackSelectionMixin"
+  ],
   "client": [
-    "BarrierBlockMixin"
+    "BarrierBlockMixin",
+    "LocalResourcePackMixin",
+    "ResourcePackOptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

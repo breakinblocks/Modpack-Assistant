@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.1-1.0.10
+
+- Added instance-wide datapacks and TOML policies for default selection, required packs and
+  conflict priority. Local resource packs support required selection, ordered pins and
+  per-pack compatibility overrides.
+
 ## 1.21.1-1.0.9
 
 ### Added

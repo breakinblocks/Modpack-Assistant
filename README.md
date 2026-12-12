@@ -3,11 +3,50 @@
 Server-side commands for modpack development and server administration on NeoForge 1.21.1.
 World inspection, region editing, loot and spawn simulation, recipe and tag audits, and the usual
 admin conveniences, plus a preview screen for showing off structures and entities. No blocks or
-items. Vanilla clients work with every feature except the showoff preview, which needs the mod on the
-client, and automatic clipboard copying, which falls back to click-to-copy chat.
+items. Global datapacks work on the server for vanilla and modded clients. The showoff preview,
+barrier display and local resource-pack policy need the mod on the client. Clipboard copying falls
+back to click-to-copy chat for vanilla clients.
 
 Every command is available as `/modpackassistant ...` or `/mpa ...`. Camel-case names also accept
 their lowercase spelling (`/mpa scanores` works the same as `/mpa scanOres`).
+
+## Global datapacks and local resource packs
+
+Put directory or ZIP datapacks in the instance's `datapacks/` directory with `pack.mcmeta` at
+the pack root. Each world sees them as `global/<directory or ZIP filename>`. A pack in the
+world's own `datapacks/` keeps its `file/` ID, even when the filenames match. New globals
+are enabled by default. Use vanilla `/datapack list`, `/datapack enable`, `/datapack disable`
+and `/reload` to manage them. Safe mode omits the global source, including required globals.
+
+The instance generates `config/modpackassistant-packs.toml` at startup. Restart after editing
+the TOML. Use `/reload` for server pack content changes and the resource-pack screen or F3+T
+for client asset changes. Local resource policy reads the client's `resourcepacks/` and config.
+Distribute those files with the modpack when every client should use the same policy.
+
+```toml
+[resource_packs]
+required = ["file/Base.zip"]
+top = ["file/Apple", "file/Zulu.zip"]
+compatible = ["file/OlderIcons.zip"]
+
+[data_packs]
+auto_enable = false
+enable_by_default = ["global/SharedRecipes"]
+required = ["global/PackRules.zip"]
+top = ["global/SharedRecipes", "global/PackRules.zip"]
+```
+
+- All lists default to empty and `auto_enable` defaults to `true`. IDs are case-sensitive.
+  Use `file/` for both ZIP and directory resource packs. Missing or unreadable configured
+  IDs are logged with the setting name. Debug logs show the effective low-to-high order.
+- Resource `required` packs stay enabled and can be reordered. Resource `top` packs stay
+  enabled at the top of the local stack. The last listed pack wins a conflicting texture.
+  A server-supplied overlay retains priority. `compatible` acknowledges the declared format
+  independently of selection. The pack must still have readable metadata and usable assets.
+- With `auto_enable = false`, new globals are opt-in except those listed in
+  `enable_by_default` or `required`. A world can disable a default-enabled pack.
+  Data `top` orders only enabled globals. The last listed enabled pack wins a conflicting
+  function. Tags still follow Minecraft's normal merging and replacement rules.
 
 ## Headless showoff API
 
