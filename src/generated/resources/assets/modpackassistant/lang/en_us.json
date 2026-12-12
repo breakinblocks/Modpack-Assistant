@@ -93,6 +93,7 @@
   "commands.modpackassistant.nightvision.on": "Night vision enabled",
   "commands.modpackassistant.opsword.given": "Given the Opsword",
   "commands.modpackassistant.opsword.name": "Opsword",
+  "commands.modpackassistant.packs.required": "Pack %s is required by modpackassistant-packs.toml.",
   "commands.modpackassistant.print.tag_click": "Click to copy the tag",
   "commands.modpackassistant.region.span": "%s by %s chunks",
   "commands.modpackassistant.repair.done": "%s has been repaired",
