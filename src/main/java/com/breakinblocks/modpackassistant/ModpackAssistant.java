@@ -3,6 +3,8 @@ package com.breakinblocks.modpackassistant;
 import com.breakinblocks.modpackassistant.client.showoff.ShowoffClient;
 import com.breakinblocks.modpackassistant.config.MAClientConfig;
 import com.breakinblocks.modpackassistant.config.MAConfig;
+import com.breakinblocks.modpackassistant.config.PackConfig;
+import com.breakinblocks.modpackassistant.packs.PackPolicySource;
 import com.breakinblocks.modpackassistant.net.MANetworking;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +28,8 @@ public class ModpackAssistant {
     public ModpackAssistant() {
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext context = ModLoadingContext.get();
+        PackConfig.load();
+        eventBus.addListener(PackPolicySource::register);
         context.registerConfig(ModConfig.Type.COMMON, MAConfig.SPEC);
         MANetworking.register();
         if (FMLEnvironment.dist.isClient()) {

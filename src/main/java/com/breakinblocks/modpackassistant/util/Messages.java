@@ -10,6 +10,7 @@ import java.util.Map;
 public final class Messages {
     private static final Map<String, String> ALL = new LinkedHashMap<>();
 
+    public static final Msg PACK_REQUIRED = msg("packs.required", "Pack %s is required by modpackassistant-packs.toml.");
     public static final Msg INVALID_ENUM = msg("failed.invalid_enum", "Unknown value '%s'. Valid values: %s");
     public static final Msg SCAN_SKIPPED = msg("scan.skipped", "Skipped %s chunks that were not loaded when scanned");
     public static final Msg SCAN_LOADED_ONLY = msg("scan.loaded_only", "Only currently loaded chunks will be scanned; terrain will not be generated");

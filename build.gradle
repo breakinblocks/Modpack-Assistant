@@ -83,7 +83,10 @@ legacyForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"

@@ -5,9 +5,17 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "modpackassistant.refmap.json",
   "client": [
-    "BarrierBlockMixin"
+    "BarrierBlockMixin",
+    "LocalResourcePackMixin",
+    "ResourcePackOptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "mixins": [
+    "DataPackCommandMixin",
+    "PackRepositoryMixin",
+    "ReloadCommandMixin",
+    "ServerPackSelectionMixin"
+  ]
 }

@@ -334,12 +334,14 @@ public final class RegressionGameTests {
         var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
         helper.assertTrue(dispatcher.execute("mpa kill by minecraft:creeper", source) > 0, "kill run should start");
         helper.assertTrue(dispatcher.execute("mpa kill items", source) == 0, "overlapping run should be refused");
-        helper.runAfterDelay(6, () -> {
-            long removed = entities.stream().filter(Creeper::isRemoved).count();
-            helper.assertTrue(removed > 0 && removed <= 128, "one batch must remove at most 128 entities, removed " + removed);
-            helper.assertTrue(RunScheduler.cancel(source), "partial kill should remain cancellable");
-            entities.forEach(Creeper::discard);
-            helper.succeed();
-        });
+        // Batches also visit unrelated entities from earlier tests in this level.
+        helper.startSequence().thenWaitUntil(() ->
+                helper.assertTrue(entities.stream().anyMatch(Creeper::isRemoved), "waiting for the first matching batch"))
+                .thenExecute(() -> {
+                    long removed = entities.stream().filter(Creeper::isRemoved).count();
+                    helper.assertTrue(removed <= 128, "one batch must remove at most 128 entities, removed " + removed);
+                    helper.assertTrue(RunScheduler.cancel(source), "partial kill should remain cancellable");
+                    entities.forEach(Creeper::discard);
+                }).thenSucceed();
     }
 }
