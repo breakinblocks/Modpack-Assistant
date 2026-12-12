@@ -142,14 +142,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.register('cleanGameTestWorld', Delete) {
-    delete "run-gametest-${minecraft_version}/world"
-}
-
-tasks.named('runGameTestServer').configure {
-    dependsOn 'cleanGameTestWorld'
-}
-
 publishing {
     publications {
         register('mavenJava', MavenPublication) {

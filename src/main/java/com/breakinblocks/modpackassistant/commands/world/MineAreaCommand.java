@@ -14,7 +14,7 @@ import com.breakinblocks.modpackassistant.jobs.RegionGeometry;
 import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -37,7 +37,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraft.tags.BlockTags;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -54,9 +54,9 @@ public final class MineAreaCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("minearea")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("radius", IntegerArgumentType.integer(0))
+                .then(Commands.argument("radius", IntegerArgument.integer(0))
                         .executes(context -> mine(context, HarvestMode.FORTUNE_3))
-                        .then(Commands.argument("harvest", HarvestModeArgument.harvestMode()).suggests(HarvestModeArgument::suggest)
+                        .then(Commands.argument("harvest", HarvestModeArgument.harvestMode()).suggests(HarvestModeArgument.suggestions())
                                 .executes(context -> mine(context, HarvestModeArgument.get(context, "harvest")))));
     }
 
@@ -64,7 +64,7 @@ public final class MineAreaCommand {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
-        int radius = IntegerArgumentType.getInteger(context, "radius");
+        int radius = IntegerArgument.getInteger(context, "radius");
         RegionGeometry region = RegionCommands.region(source, player, radius, MAConfig.maxScanRadius(), "max_scan_radius");
         if (region == null) {
             return 0;
@@ -72,7 +72,7 @@ public final class MineAreaCommand {
 
         ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
         if (mode.enchantment() != null) {
-            var holder = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(mode.enchantment());
+            var holder = source.holderLookups().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(mode.enchantment());
             EnchantmentHelper.updateEnchantments(tool, mutable -> mutable.set(holder, mode.level()));
         }
 
@@ -88,7 +88,7 @@ public final class MineAreaCommand {
                 scanned.incrementAndGet();
                 RegionGeometry.forEachBlock(chunk, minY, maxY, false, pos -> {
                     BlockState state = loaded.getBlockState(pos);
-                    if (state.isAir() || state.is(Blocks.BEDROCK) || !state.is(Tags.Blocks.ORES)) {
+                    if (state.isAir() || state.is(Blocks.BEDROCK) || !state.is(BlockTags.ORES)) {
                         return;
                     }
                     for (ItemStack drop : Block.getDrops(state, level, pos, level.getBlockEntity(pos), player, tool)) {
@@ -126,7 +126,7 @@ public final class MineAreaCommand {
                     .append(Component.literal("[" + GROUPED.format(entry.count()) + "]").withStyle(Style.EMPTY
                             .withColor(ChatFormatting.YELLOW)
                             .withHoverEvent(new HoverEvent.ShowText( Messages.SCAN_PERCENT.get(PERCENT.format(percent))))))
-                    .append(Component.literal(" " + ItemStrings.giveString(entry.stack(), run.source().registryAccess())).withStyle(ChatFormatting.WHITE)));
+                    .append(Component.literal(" " + ItemStrings.giveString(entry.stack(), run.source().holderLookups())).withStyle(ChatFormatting.WHITE)));
         }
     }
 

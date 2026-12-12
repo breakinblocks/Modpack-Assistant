@@ -5,7 +5,7 @@ import com.breakinblocks.modpackassistant.commands.CommandResults;
 import com.breakinblocks.modpackassistant.commands.MAPermissions;
 import com.breakinblocks.modpackassistant.net.MANetworking;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
@@ -29,9 +29,9 @@ public final class PrintCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("print")
                 .requires(MAPermissions.ITEM_INSPECTION)
-                .then(Commands.argument("source", StringArgumentType.word())
-                        .suggests(ItemSource::suggest)
-                        .executes(context -> print(context.getSource(), StringArgumentType.getString(context, "source"), false)));
+                .then(Commands.argument("source", StringArgument.word())
+                        .suggests(ItemSource.suggestions())
+                        .executes(context -> print(context.getSource(), StringArgument.getString(context, "source"), false)));
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> buildHand() {
@@ -46,7 +46,7 @@ public final class PrintCommand {
             return CommandResults.fail(source, Messages.INVALID_SELECTOR.get(sourceName, ItemSource.names()));
         }
         ServerPlayer player = CommandResults.player(source);
-        HolderLookup.Provider lookup = source.registryAccess();
+        HolderLookup.Provider lookup = source.holderLookups();
         List<ItemStack> items = itemSource.collect(player);
         if (items.isEmpty()) {
             return CommandResults.fail(source, Messages.NO_ITEM.get(player.getName()));

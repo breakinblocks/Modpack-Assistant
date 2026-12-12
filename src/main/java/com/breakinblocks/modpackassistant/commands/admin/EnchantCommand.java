@@ -3,12 +3,11 @@ package com.breakinblocks.modpackassistant.commands.admin;
 import com.breakinblocks.modpackassistant.commands.CommandResults;
 import com.breakinblocks.modpackassistant.commands.MAPermissions;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceArgument;
@@ -27,15 +26,15 @@ public final class EnchantCommand {
     private EnchantCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext context) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("enchant")
                 .requires(MAPermissions.GAMEMASTER)
                 .then(Commands.literal("add")
-                        .then(Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
-                                .then(Commands.argument("level", IntegerArgumentType.integer(0, MAX_LEVEL))
-                                        .executes(ctx -> add(ctx, ResourceArgument.getEnchantment(ctx, "enchantment"), IntegerArgumentType.getInteger(ctx, "level"))))))
+                        .then(Commands.argument("enchantment", ResourceArgument.resource(Registries.ENCHANTMENT))
+                                .then(Commands.argument("level", IntegerArgument.integer(0, MAX_LEVEL))
+                                        .executes(ctx -> add(ctx, ResourceArgument.getEnchantment(ctx, "enchantment"), IntegerArgument.getInteger(ctx, "level"))))))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
+                        .then(Commands.argument("enchantment", ResourceArgument.resource(Registries.ENCHANTMENT))
                                 .executes(ctx -> remove(ctx, ResourceArgument.getEnchantment(ctx, "enchantment")))));
     }
 

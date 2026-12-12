@@ -2,7 +2,6 @@ package com.breakinblocks.modpackassistant.client.showoff;
 
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -35,7 +34,7 @@ final class PlayerPoseSlider extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
-        angle = Mth.clamp(Math.round((float) (value * 360.0 - 180.0)), -180.0F, 180.0F);
+        angle = Math.clamp(Math.round((float) (value * 360.0 - 180.0)), -180.0F, 180.0F);
         player.rotation(session.posePart(), axis, angle);
         updateMessage();
     }
@@ -45,7 +44,7 @@ final class PlayerPoseSlider extends AbstractSliderButton {
         if (scrollY == 0.0) {
             return false;
         }
-        angle = Mth.clamp(angle + (float) Math.signum(scrollY), -180.0F, 180.0F);
+        angle = Math.clamp(angle + (float) Math.signum(scrollY), -180.0F, 180.0F);
         player.rotation(session.posePart(), axis, angle);
         sync();
         return true;

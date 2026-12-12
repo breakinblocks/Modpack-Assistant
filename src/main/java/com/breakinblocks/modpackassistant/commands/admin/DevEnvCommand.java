@@ -3,7 +3,7 @@ package com.breakinblocks.modpackassistant.commands.admin;
 import com.breakinblocks.modpackassistant.commands.CommandResults;
 import com.breakinblocks.modpackassistant.commands.MAPermissions;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -24,8 +24,8 @@ public final class DevEnvCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("devenv")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(context -> set(context.getSource(), BoolArgumentType.getBool(context, "enabled"))));
+                .then(Commands.argument("enabled", BooleanArgument.bool())
+                        .executes(context -> set(context.getSource(), BooleanArgument.getBool(context, "enabled"))));
     }
 
     private static int set(CommandSourceStack source, boolean enabled) {

@@ -8,7 +8,7 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -35,19 +35,19 @@ public final class MapBiomesCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("mapBiomes")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("radius", IntegerArgumentType.integer(MIN_RADIUS))
+                .then(Commands.argument("radius", IntegerArgument.integer(MIN_RADIUS))
                         .executes(context -> map(context, DEFAULT_INTERVAL, OptionalInt.empty()))
-                        .then(Commands.argument("interval", IntegerArgumentType.integer(MIN_INTERVAL))
-                                .executes(context -> map(context, IntegerArgumentType.getInteger(context, "interval"), OptionalInt.empty()))
-                                .then(Commands.argument("y", IntegerArgumentType.integer())
-                                        .executes(context -> map(context, IntegerArgumentType.getInteger(context, "interval"), OptionalInt.of(IntegerArgumentType.getInteger(context, "y")))))));
+                        .then(Commands.argument("interval", IntegerArgument.integer(MIN_INTERVAL))
+                                .executes(context -> map(context, IntegerArgument.getInteger(context, "interval"), OptionalInt.empty()))
+                                .then(Commands.argument("y", IntegerArgument.integer())
+                                        .executes(context -> map(context, IntegerArgument.getInteger(context, "interval"), OptionalInt.of(IntegerArgument.getInteger(context, "y")))))));
     }
 
     private static int map(CommandContext<CommandSourceStack> context, int interval, OptionalInt yArg) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
-        int radius = IntegerArgumentType.getInteger(context, "radius");
+        int radius = IntegerArgument.getInteger(context, "radius");
         if (radius > MAConfig.maxBiomeSampleRadius()) {
             return CommandResults.fail(source, Messages.TOO_MANY_ITERATIONS.get(radius, MAConfig.maxBiomeSampleRadius(), "max_biome_sample_radius"));
         }

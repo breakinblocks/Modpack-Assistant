@@ -8,12 +8,11 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -44,12 +43,12 @@ public final class SimulateSpawnsCommand {
     private SimulateSpawnsCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("simulateSpawns")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("biome", ResourceArgument.resource(buildContext, Registries.BIOME))
+                .then(Commands.argument("biome", ResourceArgument.resource(Registries.BIOME))
                         .then(Commands.argument("dimension", DimensionArgument.dimension())
-                                .then(Commands.argument("ticks", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("ticks", IntegerArgument.integer(1))
                                         .executes(SimulateSpawnsCommand::simulate))));
     }
 
@@ -58,7 +57,7 @@ public final class SimulateSpawnsCommand {
         ServerPlayer player = CommandResults.player(source);
         Holder.Reference<Biome> biome = ResourceArgument.getResource(context, "biome", Registries.BIOME);
         ServerLevel level = DimensionArgument.getDimension(context, "dimension");
-        int ticks = IntegerArgumentType.getInteger(context, "ticks");
+        int ticks = IntegerArgument.getInteger(context, "ticks");
         if (ticks > MAConfig.maxSimulatedTicks()) {
             return CommandResults.fail(source, Messages.TOO_MANY_ITERATIONS.get(ticks, MAConfig.maxSimulatedTicks(), "max_simulated_ticks"));
         }

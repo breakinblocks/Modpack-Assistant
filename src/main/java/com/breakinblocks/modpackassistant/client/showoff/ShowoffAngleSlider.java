@@ -65,7 +65,7 @@ final class ShowoffAngleSlider extends AbstractSliderButton {
         if (scrollY == 0.0) {
             return false;
         }
-        float stepped = Mth.clamp(Math.round(angle) + (float) Math.signum(scrollY), min, max);
+        float stepped = Math.clamp(Math.round(angle) + (float) Math.signum(scrollY), min, max);
         show(stepped);
         session.view(write.apply(session.view(), stepped));
         return true;
@@ -73,7 +73,7 @@ final class ShowoffAngleSlider extends AbstractSliderButton {
 
     private void show(float angle) {
         this.angle = angle;
-        value = Mth.clamp((angle - min) / (max - min), 0.0, 1.0);
+        value = Math.clamp((angle - min) / (max - min), 0.0, 1.0);
         updateMessage();
     }
 }

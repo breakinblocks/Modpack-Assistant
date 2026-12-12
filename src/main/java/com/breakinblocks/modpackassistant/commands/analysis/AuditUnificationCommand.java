@@ -6,11 +6,12 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -24,10 +25,10 @@ public final class AuditUnificationCommand {
         return Commands.literal("auditUnification")
                 .requires(MAPermissions.GAMEMASTER)
                 .executes(context -> audit(context.getSource(), null))
-                .then(Commands.argument("namespace", StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                BuiltInRegistries.ITEM.listTagIds().map(TagKey::location).map(Identifier::getNamespace).distinct(), builder))
-                        .executes(context -> audit(context.getSource(), StringArgumentType.getString(context, "namespace"))));
+                .then(Commands.argument("namespace", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+                                BuiltInRegistries.ITEM.listTagIds().map(TagKey::location).map(Identifier::getNamespace).distinct(), builder)))
+                        .executes(context -> audit(context.getSource(), StringArgument.getString(context, "namespace"))));
     }
 
     private static int audit(CommandSourceStack source, @Nullable String namespace) {

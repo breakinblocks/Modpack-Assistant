@@ -10,7 +10,8 @@ import com.breakinblocks.modpackassistant.util.Messages;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -28,7 +29,7 @@ public final class FindConflictsCommand {
                 .requires(MAPermissions.GAMEMASTER)
                 .executes(context -> find(context.getSource(), null))
                 .then(Commands.argument("type", IdentifierArgument.id())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.RECIPE_TYPE.keySet(), builder))
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(BuiltInRegistries.RECIPE_TYPE.keySet(), builder)))
                         .executes(context -> find(context.getSource(), IdentifierArgument.getId(context, "type"))));
     }
 

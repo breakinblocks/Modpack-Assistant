@@ -43,7 +43,7 @@ public final class OpswordCommand {
 
     private static int give(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = CommandResults.player(source);
-        Registry<Enchantment> registry = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        Registry<Enchantment> registry = source.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
         ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
         sword.set(DataComponents.CUSTOM_NAME, Messages.OPSWORD_NAME.get());

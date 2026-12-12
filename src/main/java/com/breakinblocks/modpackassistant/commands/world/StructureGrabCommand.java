@@ -14,7 +14,7 @@ import com.breakinblocks.modpackassistant.jobs.RegionGeometry;
 import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -68,11 +68,11 @@ public final class StructureGrabCommand {
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T withNameAndFormat(T node, Executor executor) {
         return node.executes(context -> executor.run(context, null, defaultFormat()))
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(context -> executor.run(context, StringArgumentType.getString(context, "name"), defaultFormat()))
+                .then(Commands.argument("name", StringArgument.word())
+                        .executes(context -> executor.run(context, StringArgument.getString(context, "name"), defaultFormat()))
                         .then(Commands.argument("format", GrabFormatArgument.grabFormat())
-                                .suggests(GrabFormatArgument::suggest)
-                                .executes(context -> executor.run(context, StringArgumentType.getString(context, "name"),
+                                .suggests(GrabFormatArgument.suggestions())
+                                .executes(context -> executor.run(context, StringArgument.getString(context, "name"),
                                         GrabFormatArgument.get(context, "format")))));
     }
 

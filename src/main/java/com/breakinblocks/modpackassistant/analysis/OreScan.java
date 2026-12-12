@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraft.tags.BlockTags;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -53,7 +53,7 @@ public final class OreScan {
         chunksScanned++;
         RegionGeometry.forEachBlock(pos, minY, maxY, false, blockPos -> {
             BlockState state = chunk.getBlockState(blockPos);
-            if (state.isAir() || !state.is(Tags.Blocks.ORES)) {
+            if (state.isAir() || !state.is(BlockTags.ORES)) {
                 return;
             }
             Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());

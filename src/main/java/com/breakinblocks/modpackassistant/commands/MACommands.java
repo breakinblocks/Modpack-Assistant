@@ -35,7 +35,6 @@ import com.breakinblocks.modpackassistant.commands.world.TestStructureLootComman
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -44,46 +43,46 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 @EventBusSubscriber(modid = ModpackAssistant.MOD_ID)
 public final class MACommands {
     public static final String ROOT = "modpackassistant";
     public static final String ALIAS = "mpa";
 
-    private static final List<Function<CommandBuildContext, LiteralArgumentBuilder<CommandSourceStack>>> SUBCOMMANDS = List.of(
-            context -> DevEnvCommand.build(),
-            context -> OpswordCommand.build(),
+    private static final List<Supplier<LiteralArgumentBuilder<CommandSourceStack>>> SUBCOMMANDS = List.of(
+            DevEnvCommand::build,
+            OpswordCommand::build,
             EnchantCommand::build,
-            context -> RepairCommand.build(),
-            context -> HealCommand.build(),
-            context -> FeedCommand.build(),
-            context -> GodCommand.build(),
-            context -> NightVisionCommand.build(),
-            context -> ShowBarriersCommand.build(),
-            context -> TpdCommand.build(),
-            context -> PrintCommand.build(),
-            context -> PrintCommand.buildHand(),
-            context -> CopyCommand.build(),
-            context -> ScanOresCommand.build("scanOres"),
-            context -> ScanOresCommand.build("oredist"),
+            RepairCommand::build,
+            HealCommand::build,
+            FeedCommand::build,
+            GodCommand::build,
+            NightVisionCommand::build,
+            ShowBarriersCommand::build,
+            TpdCommand::build,
+            PrintCommand::build,
+            PrintCommand::buildHand,
+            CopyCommand::build,
+            () -> ScanOresCommand.build("scanOres"),
+            () -> ScanOresCommand.build("oredist"),
             LocateBlockCommand::build,
             ClearCommand::build,
-            context -> DrainCommand.build(),
+            DrainCommand::build,
             KillCommand::build,
-            context -> MineAreaCommand.build(),
-            context -> StructureGrabCommand.build(),
+            MineAreaCommand::build,
+            StructureGrabCommand::build,
             TestStructureLootCommand::build,
             ShowoffCommand::build,
-            context -> SimulateLootCommand.build(),
+            SimulateLootCommand::build,
             SimulateSpawnsCommand::build,
-            context -> FindConflictsCommand.build(),
-            context -> FindUncraftablesCommand.build(),
-            context -> AuditUnificationCommand.build(),
-            context -> ExportTagsCommand.build(),
-            context -> MapBiomesCommand.build(),
-            context -> CancelCommand.build(),
-            context -> ChunkThroughputCommand.build()
+            FindConflictsCommand::build,
+            FindUncraftablesCommand::build,
+            AuditUnificationCommand::build,
+            ExportTagsCommand::build,
+            MapBiomesCommand::build,
+            CancelCommand::build,
+            ChunkThroughputCommand::build
     );
 
     private MACommands() {
@@ -92,11 +91,10 @@ public final class MACommands {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        CommandBuildContext context = event.getBuildContext();
 
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT);
         for (var subcommand : SUBCOMMANDS) {
-            attach(root, subcommand.apply(context));
+            attach(root, subcommand.get());
         }
         LiteralCommandNode<CommandSourceStack> rootNode = dispatcher.register(root);
         dispatcher.register(Commands.literal(ALIAS).redirect(rootNode));

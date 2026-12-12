@@ -9,11 +9,10 @@ import com.breakinblocks.modpackassistant.util.Messages;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestSummonableEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -37,14 +36,14 @@ public final class KillCommand {
     private KillCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("kill")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("type", KillTypeArgument.killType()).suggests(KillTypeArgument::suggest)
+                .then(Commands.argument("type", KillTypeArgument.killType()).suggests(KillTypeArgument.suggestions())
                         .executes(context -> kill(context.getSource(), KillTypeArgument.get(context, "type"))))
                 .then(Commands.literal("by")
-                        .then(Commands.argument("entity", ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
+                        .then(Commands.argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE))
+                                .suggests(SuggestSummonableEntities.suggestSummonableEntities())
                                 .executes(context -> killByType(context, ResourceArgument.getSummonableEntityType(context, "entity")))));
     }
 

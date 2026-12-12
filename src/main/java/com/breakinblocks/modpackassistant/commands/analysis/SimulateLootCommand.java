@@ -10,15 +10,16 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -40,21 +41,21 @@ public final class SimulateLootCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("simulateLoot")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("iterations", IntegerArgumentType.integer(1))
+                .then(Commands.argument("iterations", IntegerArgument.integer(1))
                         .then(Commands.argument("loot_table", IdentifierArgument.id())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
-                                        context.getSource().getServer().reloadableRegistries().lookup()
-                                                .lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier), builder))
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(
+                                        server.reloadableRegistries().lookup()
+                                                .lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier), builder)))
                                 .executes(context -> simulate(context, 0.0F))
-                                .then(Commands.argument("luck", FloatArgumentType.floatArg())
-                                        .executes(context -> simulate(context, FloatArgumentType.getFloat(context, "luck"))))));
+                                .then(Commands.argument("luck", FloatArgument.floatArg())
+                                        .executes(context -> simulate(context, FloatArgument.getFloat(context, "luck"))))));
     }
 
     private static int simulate(CommandContext<CommandSourceStack> context, float luck) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
-        int iterations = IntegerArgumentType.getInteger(context, "iterations");
+        int iterations = IntegerArgument.getInteger(context, "iterations");
         Identifier tableId = IdentifierArgument.getId(context, "loot_table");
 
         if (iterations > MAConfig.maxLootIterations()) {
@@ -70,7 +71,7 @@ public final class SimulateLootCommand {
             return CommandResults.fail(source, Messages.LOOT_MISSING_PARAMS.get(tableId, String.join(", ", built.missing()), String.valueOf(table.getParamSet())));
         }
 
-        LootSimulator simulator = new LootSimulator(table, built.params(), source.registryAccess(), iterations);
+        LootSimulator simulator = new LootSimulator(table, built.params(), source.holderLookups(), iterations);
         ReportWriter.Context reportContext = new ReportWriter.Context(source, "/mpa simulateLoot " + iterations + " " + tableId + " " + luck)
                 .note("loot_table", tableId)
                 .note("iterations", iterations)

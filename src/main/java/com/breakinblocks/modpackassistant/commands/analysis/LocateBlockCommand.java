@@ -11,12 +11,11 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
@@ -39,11 +38,11 @@ public final class LocateBlockCommand {
     private LocateBlockCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext context) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("locateBlock")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("block", BlockStateArgument.block(context))
-                        .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0))
+                .then(Commands.argument("block", BlockStateArgument.block())
+                        .then(Commands.argument("chunk_radius", IntegerArgument.integer(0))
                                 .executes(LocateBlockCommand::locate)));
     }
 
@@ -52,7 +51,7 @@ public final class LocateBlockCommand {
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
         Block block = BlockStateArgument.getBlock(context, "block").getState().getBlock();
-        int radius = IntegerArgumentType.getInteger(context, "chunk_radius");
+        int radius = IntegerArgument.getInteger(context, "chunk_radius");
         RegionGeometry region = RegionCommands.region(source, player, radius, MAConfig.maxScanRadius(), "max_scan_radius");
         if (region == null) {
             return 0;

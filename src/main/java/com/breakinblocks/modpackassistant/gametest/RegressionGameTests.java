@@ -17,7 +17,10 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.tree.RootCommandNode;
 import io.netty.buffer.Unpooled;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.core.component.DataComponents;
@@ -168,9 +171,8 @@ public final class RegressionGameTests {
     public static void oreScanRejectsOutOfDimensionBands(GameTestHelper helper) throws Exception {
         helper.assertFalse(RunScheduler.isBusy(), "scheduler should be idle");
         var source = CoreGameTests.source(CoreGameTests.fakePlayer(helper, new BlockPos(8, 1, 8)));
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
-        helper.assertTrue(dispatcher.execute("mpa scanOres 0 100000 100001", source) == 0, "band above dimension must fail");
-        helper.assertTrue(dispatcher.execute("mpa scanOres 0 -100001 -100000", source) == 0, "band below dimension must fail");
+        helper.assertTrue(CoreGameTests.execute("mpa scanOres 0 100000 100001", source) == 0, "band above dimension must fail");
+        helper.assertTrue(CoreGameTests.execute("mpa scanOres 0 -100001 -100000", source) == 0, "band below dimension must fail");
         helper.assertFalse(RunScheduler.isBusy(), "invalid height bands must not start runs");
         helper.succeed();
     }
@@ -214,11 +216,10 @@ public final class RegressionGameTests {
 
     public static void vanillaClientsRetainMessagesArgumentsAndAliases(GameTestHelper helper) throws Exception {
         helper.assertFalse(RunScheduler.isBusy(), "scheduler should be idle");
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
         CommandSourceStack source = CoreGameTests.source(CoreGameTests.fakePlayer(helper, new BlockPos(8, 1, 8)));
         for (String root : List.of("mpa", "modpackassistant")) {
             for (String name : List.of("findconflicts", "finduncraftables", "auditunification")) {
-                helper.assertTrue(dispatcher.execute(root + " " + name, source) > 0, "argument-free alias should execute: " + name);
+                helper.assertTrue(CoreGameTests.execute(root + " " + name, source) > 0, "argument-free alias should execute: " + name);
                 helper.assertTrue(RunScheduler.cancel(source), "alias should have started a cancellable run");
             }
         }
@@ -226,16 +227,23 @@ public final class RegressionGameTests {
                 .getDeclaredMethod("cleanArgumentTypes", RootCommandNode.class, Predicate.class);
         cleaner.setAccessible(true);
         Predicate<ArgumentType<?>> vanilla = argument -> {
-            var key = BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(ArgumentTypeInfos.byClass(argument));
-            return key != null && (key.getNamespace().equals("minecraft") || key.getNamespace().equals("brigadier"));
+            var key = BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(SerializableArgument.castOrThrow(argument).argument().type());
+            return key != null && key.getNamespace().equals("minecraft");
         };
         @SuppressWarnings("unchecked")
-        RootCommandNode<CommandSourceStack> filtered = (RootCommandNode<CommandSourceStack>) cleaner.invoke(null, dispatcher.getRoot(), vanilla);
+        RootCommandNode<ParseContext> filtered = (RootCommandNode<ParseContext>) cleaner.invoke(null,
+                source.getServer().getCommands().parseBox().parse("", ParseContext.of(source)).getParseResults().getContext().getRootNode(), vanilla);
         var root = filtered.getChild("modpackassistant");
         helper.assertTrue(root.getChild("kill").getChild("type") != null, "kill argument should survive vanilla filtering");
         helper.assertTrue(root.getChild("exportTags").getChild("registry").getChild("format") != null, "export arguments should survive");
         helper.assertTrue(root.getChild("clear").getChild("radius").getChild("keep").getChild("keep") != null, "keep argument should survive");
-        var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse("mpa kill ", source)).join().getList();
+        var suggestionContext = new ServerPlayerSuggestionContext(source.getPlayerOrException()) {
+            @Override
+            public PermissionSet permissions() {
+                return source.permissions();
+            }
+        };
+        var suggestions = source.getServer().getCommands().suggestionBox().parse("mpa kill ", suggestionContext).computeSuggestions().join().getList();
         helper.assertTrue(suggestions.stream().anyMatch(suggestion -> suggestion.getText().equals("monsters")), "enum suggestions should remain available");
         var contents = (TranslatableContents) Messages.HEAL_DONE.get("Example").getContents();
         helper.assertTrue(contents.getFallback() != null && Messages.HEAL_DONE.get("Example").getString().contains("Example"), "vanilla fallback must include arguments");
@@ -319,7 +327,7 @@ public final class RegressionGameTests {
         ItemStack stack = new ItemStack(Items.DIAMOND);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("x".repeat(SetClipboardPayload.MAX_TEXT_LENGTH)));
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
-        int result = helper.getLevel().getServer().getCommands().getDispatcher().execute("mpa copy hand", CoreGameTests.source(player));
+        int result = CoreGameTests.execute("mpa copy hand", CoreGameTests.source(player));
         helper.assertTrue(result == 0, "oversized clipboard command must report failure");
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.succeed();
@@ -394,9 +402,8 @@ public final class RegressionGameTests {
             entities.add(entity);
         }
         CommandSourceStack source = CoreGameTests.source(CoreGameTests.fakePlayer(helper, new BlockPos(8, 1, 8)));
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
-        helper.assertTrue(dispatcher.execute("mpa kill by minecraft:creeper", source) > 0, "kill run should start");
-        helper.assertTrue(dispatcher.execute("mpa kill items", source) == 0, "overlapping run should be refused");
+        helper.assertTrue(CoreGameTests.execute("mpa kill by minecraft:creeper", source) > 0, "kill run should start");
+        helper.assertTrue(CoreGameTests.execute("mpa kill items", source) == 0, "overlapping run should be refused");
         helper.runAfterDelay(6, () -> {
             long removed = entities.stream().filter(Creeper::isRemoved).count();
             helper.assertTrue(removed > 0 && removed <= 128, "one batch must remove at most 128 entities");

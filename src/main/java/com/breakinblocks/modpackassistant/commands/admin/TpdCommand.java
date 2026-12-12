@@ -4,7 +4,6 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import com.breakinblocks.modpackassistant.commands.CommandResults;
 import com.breakinblocks.modpackassistant.commands.MAPermissions;
 import com.breakinblocks.modpackassistant.util.Messages;
@@ -85,7 +84,10 @@ public final class TpdCommand {
         }
         int min = destination.getMinY() + 1;
         int max = (destination.getMaxY() + 1) - (int) Math.ceil(entity.getBbHeight());
-        int preferred = Mth.clamp(origin.getY(), min, max);
+        if (min > max) {
+            return null;
+        }
+        int preferred = Math.clamp(origin.getY(), min, max);
         for (int radius = 0; radius <= 2; radius++) {
             for (int dy = 0; dy <= max - min; dy++) {
                 for (int y : dy == 0 ? new int[]{preferred} : new int[]{preferred + dy, preferred - dy}) {

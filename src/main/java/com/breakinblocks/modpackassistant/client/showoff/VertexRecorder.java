@@ -2,6 +2,9 @@ package com.breakinblocks.modpackassistant.client.showoff;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
@@ -18,14 +21,22 @@ final class VertexRecorder implements VertexConsumer {
     private int[] overlays = new int[INITIAL_CAPACITY];
     private int[] lights = new int[INITIAL_CAPACITY];
     private int count;
-    private float offsetX;
-    private float offsetY;
-    private float offsetZ;
+    private final PoseStack.Pose blockPose = new PoseStack.Pose();
 
-    void offset(float x, float y, float z) {
-        offsetX = x;
-        offsetY = y;
-        offsetZ = z;
+    void recordQuad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
+        blockPose.pose().translation(x, y, z);
+        putBakedQuad(blockPose, quad, instance);
+    }
+
+    void recordFluidQuad(float x, float y, float z, BakedQuad quad, int tint, int brightness, int light) {
+        var normal = quad.direction().getUnitVec3f();
+        int color = ARGB.scaleRGB(tint, brightness);
+        for (int vertex = 0; vertex < BakedQuad.VERTEX_COUNT; vertex++) {
+            var position = quad.position(vertex);
+            long uv = quad.packedUV(vertex);
+            addVertex(x + position.x(), y + position.y(), z + position.z(), color, UVPair.unpackU(uv), UVPair.unpackV(uv),
+                    OverlayTexture.NO_OVERLAY, light, normal.x(), normal.y(), normal.z());
+        }
     }
 
     boolean isEmpty() {
@@ -54,9 +65,9 @@ final class VertexRecorder implements VertexConsumer {
             grow();
         }
         int index = count++;
-        positions[index * 3] = x + offsetX;
-        positions[index * 3 + 1] = y + offsetY;
-        positions[index * 3 + 2] = z + offsetZ;
+        positions[index * 3] = x;
+        positions[index * 3 + 1] = y;
+        positions[index * 3 + 2] = z;
         normals[index * 3] = 0.0F;
         normals[index * 3 + 1] = 1.0F;
         normals[index * 3 + 2] = 0.0F;

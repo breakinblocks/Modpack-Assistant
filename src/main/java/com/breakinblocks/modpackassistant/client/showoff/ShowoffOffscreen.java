@@ -4,14 +4,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
-import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.function.Consumer;
 
 final class ShowoffOffscreen {
@@ -29,7 +28,7 @@ final class ShowoffOffscreen {
                 FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(storage);
                 RenderPass pass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> label, color, Optional.empty(), depth, OptionalDouble.empty())
+                        .createRenderPass(() -> label, RenderPassLayouts.COLOR_DEPTH, color, depth)
         ) {
             RenderSystem.bindDefaultUniforms(pass);
             FeatureRenderDispatcher.renderAllFeatures(pass, frame);

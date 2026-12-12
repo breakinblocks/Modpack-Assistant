@@ -191,8 +191,8 @@ final class SceneBuilder {
         boolean cutoutLeaves = options.cutoutLeaves().get();
         ModelBlockRenderer blockRenderer = new ModelBlockRenderer(options.ambientOcclusion().get(), true, minecraft.getBlockColors());
         FluidRenderer fluidRenderer = new FluidRenderer(models.getFluidStateModelSet());
-        BlockQuadOutput output = (x, y, z, quad, instance) -> recorder(quad.materialInfo().layer()).putBlockBakedQuad(x, y, z, quad, instance);
-        BlockQuadOutput opaqueOutput = (x, y, z, quad, instance) -> recorder(ChunkSectionLayer.SOLID).putBlockBakedQuad(x, y, z, quad, instance);
+        BlockQuadOutput output = (x, y, z, quad, instance) -> recorder(quad.materialInfo().layer()).recordQuad(x, y, z, quad, instance);
+        BlockQuadOutput opaqueOutput = (x, y, z, quad, instance) -> recorder(ChunkSectionLayer.SOLID).recordQuad(x, y, z, quad, instance);
 
         for (Long2ObjectMap.Entry<BlockState> entry : blocks.blocks()) {
             BlockPos pos = BlockPos.of(entry.getLongKey());
@@ -203,16 +203,12 @@ final class SceneBuilder {
                     float originX = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(pos.getX()));
                     float originY = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(pos.getY()));
                     float originZ = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(pos.getZ()));
-                    FluidRenderer.Output fluidOutput = layer -> {
-                        VertexRecorder recorder = recorder(layer);
-                        recorder.offset(originX, originY, originZ);
-                        return recorder;
-                    };
+                    FluidRenderer.Output fluidOutput = (layer, x, y, z, quad, color, brightness, light) ->
+                            recorder(layer).recordFluidQuad(originX + x, originY + y, originZ + z, quad, color, brightness, light);
                     var custom = models.getFluidStateModelSet().get(fluid).customRenderer();
                     if (custom == null || !custom.renderFluid(fluidRenderer, fluid, blocks, pos, fluidOutput, state)) {
                         fluidRenderer.tesselate(blocks, pos, fluidOutput, state, fluid);
                     }
-                    layers.values().forEach(recorder -> recorder.offset(0.0F, 0.0F, 0.0F));
                 }
                 if (state.getRenderShape() == RenderShape.MODEL) {
                     blockRenderer.tesselateBlock(ModelBlockRenderer.forceOpaque(cutoutLeaves, state) ? opaqueOutput : output,
@@ -223,7 +219,6 @@ final class SceneBuilder {
                     throw e;
                 }
                 ModpackAssistant.LOGGER.debug("Skipping {} at {} in the showoff view", state, pos, e);
-                layers.values().forEach(recorder -> recorder.offset(0.0F, 0.0F, 0.0F));
             }
         }
     }

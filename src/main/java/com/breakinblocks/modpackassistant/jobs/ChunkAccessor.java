@@ -1,7 +1,7 @@
 package com.breakinblocks.modpackassistant.jobs;
 
 import com.breakinblocks.modpackassistant.ModpackAssistant;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.function.Consumer;
 
 public final class ChunkAccessor {
-    public static final DeferredRegister<TicketType> TICKET_TYPES = DeferredRegister.create(BuiltInRegistries.TICKET_TYPE, ModpackAssistant.MOD_ID);
+    public static final DeferredRegister<TicketType> TICKET_TYPES = DeferredRegister.create(Registries.TICKET_TYPE, ModpackAssistant.MOD_ID);
 
     private static final DeferredHolder<TicketType, TicketType> TICKET =
             TICKET_TYPES.register("scan", () -> new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING));

@@ -7,11 +7,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
@@ -27,7 +26,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
@@ -77,8 +75,8 @@ public enum OutputFormat {
         return Arrays.stream(VALUES).map(OutputFormat::formatName).collect(Collectors.joining(", "));
     }
 
-    public static CompletableFuture<Suggestions> suggest(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Arrays.stream(VALUES).map(OutputFormat::formatName), builder);
+    public static SuggestionProvider<CommandSourceStack> suggestions() {
+        return new SuggestLiteralString(Arrays.stream(VALUES).map(OutputFormat::formatName).toList()).toBrigadier();
     }
 
     private static String plain(List<ItemStack> items, HolderLookup.Provider lookup) {

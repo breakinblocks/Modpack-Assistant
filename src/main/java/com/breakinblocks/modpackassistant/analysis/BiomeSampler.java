@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,7 +28,7 @@ public final class BiomeSampler {
     private final int interval;
     private final int y;
     private final BiomeSource source;
-    private final BiomeResolver resolver;
+    private final NoiseBiomeResolver resolver;
     private final Object2IntOpenHashMap<Identifier> counts = new Object2IntOpenHashMap<>();
     private final Map<Identifier, BlockPos> nearest = new HashMap<>();
     private int samples;

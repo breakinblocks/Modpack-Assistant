@@ -11,14 +11,13 @@ import com.breakinblocks.modpackassistant.jobs.RegionGeometry;
 import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
@@ -32,7 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraft.tags.BlockTags;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,16 +42,16 @@ public final class ClearCommand {
     private ClearCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("clear")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("radius", IntegerArgumentType.integer(0))
+                .then(Commands.argument("radius", IntegerArgument.integer(0))
                         .executes(context -> clear(context, keepRule(ClearKeep.ORES), "keep ores", true))
                         .then(Commands.literal("keep")
-                                .then(withBedrockFlag(Commands.argument("keep", ClearKeepArgument.clearKeep()).suggests(ClearKeepArgument::suggest),
+                                .then(withBedrockFlag(Commands.argument("keep", ClearKeepArgument.clearKeep()).suggests(ClearKeepArgument.suggestions()),
                                         (context, protect) -> clear(context, keepRule(ClearKeepArgument.get(context, "keep")), "keep " + ClearKeepArgument.get(context, "keep").getSerializedName(), protect))))
                         .then(Commands.literal("remove")
-                                .then(withBedrockFlag(Commands.argument("predicate", BlockPredicateArgument.blockPredicate(buildContext)),
+                                .then(withBedrockFlag(Commands.argument("predicate", BlockPredicateArgument.blockPredicate()),
                                         (context, protect) -> clear(context, BlockPredicateArgument.getBlockPredicate(context, "predicate"), "remove matching blocks", protect)))));
     }
 
@@ -62,16 +61,16 @@ public final class ClearCommand {
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T withBedrockFlag(T node, Executor executor) {
         return node.executes(context -> executor.run(context, true))
-                .then(Commands.argument("protect_bedrock", BoolArgumentType.bool())
-                        .executes(context -> executor.run(context, BoolArgumentType.getBool(context, "protect_bedrock"))));
+                .then(Commands.argument("protect_bedrock", BooleanArgument.bool())
+                        .executes(context -> executor.run(context, BooleanArgument.getBool(context, "protect_bedrock"))));
     }
 
     private static Predicate<BlockInWorld> keepRule(ClearKeep keep) {
         return switch (keep) {
-            case ORES -> block -> !block.getState().is(Tags.Blocks.ORES);
+            case ORES -> block -> !block.getState().is(BlockTags.ORES);
             case ORES_AND_MODDED -> block -> {
                 BlockState state = block.getState();
-                if (state.is(Tags.Blocks.ORES)) {
+                if (state.is(BlockTags.ORES)) {
                     return false;
                 }
                 Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -85,7 +84,7 @@ public final class ClearCommand {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
-        int radius = IntegerArgumentType.getInteger(context, "radius");
+        int radius = IntegerArgument.getInteger(context, "radius");
         RegionGeometry region = RegionCommands.region(source, player, radius, MAConfig.maxClearRadius(), "max_clear_radius");
         if (region == null) {
             return 0;

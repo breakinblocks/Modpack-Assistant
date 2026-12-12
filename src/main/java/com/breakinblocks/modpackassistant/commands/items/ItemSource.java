@@ -1,10 +1,9 @@
 package com.breakinblocks.modpackassistant.commands.items;
 
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -74,8 +72,8 @@ public enum ItemSource {
         return Arrays.stream(VALUES).map(ItemSource::sourceName).collect(Collectors.joining(", "));
     }
 
-    public static CompletableFuture<Suggestions> suggest(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Arrays.stream(VALUES).map(ItemSource::sourceName), builder);
+    public static SuggestionProvider<CommandSourceStack> suggestions() {
+        return new SuggestLiteralString(Arrays.stream(VALUES).map(ItemSource::sourceName).toList()).toBrigadier();
     }
 
     private static List<ItemStack> single(ItemStack stack) {

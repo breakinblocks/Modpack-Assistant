@@ -15,6 +15,8 @@ import com.breakinblocks.modpackassistant.report.CsvWriter;
 import com.breakinblocks.modpackassistant.util.RomanNumerals;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
@@ -64,6 +66,11 @@ public final class CoreGameTests {
 
     static CommandSourceStack source(ServerPlayer player) {
         return player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER).withSuppressedOutput();
+    }
+
+    static int execute(String command, CommandSourceStack source) throws CommandSyntaxException {
+        var parsed = source.getServer().getCommands().parseBox().parse(command, ParseContext.of(source));
+        return parsed.unpack().executeAll(source, (context, success, result) -> {});
     }
 
     static void run(GameTestHelper helper, CommandSourceStack source, String command) {

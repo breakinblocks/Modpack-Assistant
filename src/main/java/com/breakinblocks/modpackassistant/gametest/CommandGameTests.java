@@ -9,6 +9,7 @@ import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.showoff.ShowoffTemplateFiles;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -341,7 +342,7 @@ public final class CommandGameTests {
 
     public static void showoffRefusesPlayersWithoutTheClientMod(GameTestHelper helper) {
         requireIdle(helper);
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
+        var parser = helper.getLevel().getServer().getCommands().parseBox();
         CommandSourceStack source = sourceAt(helper, new BlockPos(8, 1, 8));
         List<String> commands = List.of(
                 "mpa showoff structure minecraft:igloo/top",
@@ -361,11 +362,12 @@ public final class CommandGameTests {
                 "mpa showoff screenshot test 512 256",
                 "mpa showoff close");
         for (String command : commands) {
-            var parse = dispatcher.parse(command, source);
-            helper.assertTrue(parse.getExceptions().isEmpty() && !parse.getReader().canRead(), "should parse: " + command);
+            var parse = parser.parse(command, ParseContext.of(source));
+            var resultTree = parse.getParseResults();
+            helper.assertTrue(resultTree.getExceptions().isEmpty() && !resultTree.getReader().canRead(), "should parse: " + command);
             int result;
             try {
-                result = dispatcher.execute(parse);
+                result = parse.unpack().executeAll(source, (context, success, value) -> {});
             } catch (CommandSyntaxException e) {
                 throw new IllegalStateException(command + " threw " + e.getMessage(), e);
             }
@@ -378,8 +380,7 @@ public final class CommandGameTests {
         requireIdle(helper);
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         helper.setBlock(new BlockPos(2, 1, 1), Blocks.OAK_PLANKS);
-        StructureTemplate template = new StructureTemplate();
-        template.fillFromWorld(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), new Vec3i(2, 1, 1), false, List.of());
+        StructureTemplate template = StructureTemplate.createFromWorld(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), new Vec3i(2, 1, 1), "GameTest", false, List.of());
         CompoundTag structure = template.save(new CompoundTag());
 
         Path directory = GrabFiles.directory().toAbsolutePath().normalize();
@@ -409,12 +410,12 @@ public final class CommandGameTests {
 
     public static void aliasAndLowercaseLiteralsWork(GameTestHelper helper) {
         requireIdle(helper);
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
+        var parser = helper.getLevel().getServer().getCommands().parseBox();
         CommandSourceStack source = sourceAt(helper, new BlockPos(8, 1, 8));
-        helper.assertTrue(dispatcher.parse("modpackassistant cancel", source).getReader().canRead() == false, "full root should parse");
-        helper.assertTrue(dispatcher.parse("mpa cancel", source).getReader().canRead() == false, "alias should parse");
-        helper.assertTrue(dispatcher.parse("mpa scanores 0", source).getExceptions().isEmpty(), "lowercase literal should parse");
-        helper.assertTrue(dispatcher.parse("mpa scanOres 0", source).getExceptions().isEmpty(), "camel case literal should parse");
+        helper.assertTrue(parser.parse("modpackassistant cancel", ParseContext.of(source)).getParseResults().getReader().canRead() == false, "full root should parse");
+        helper.assertTrue(parser.parse("mpa cancel", ParseContext.of(source)).getParseResults().getReader().canRead() == false, "alias should parse");
+        helper.assertTrue(parser.parse("mpa scanores 0", ParseContext.of(source)).getParseResults().getExceptions().isEmpty(), "lowercase literal should parse");
+        helper.assertTrue(parser.parse("mpa scanOres 0", ParseContext.of(source)).getParseResults().getExceptions().isEmpty(), "camel case literal should parse");
         helper.succeed();
     }
 

@@ -17,24 +17,26 @@ import com.breakinblocks.modpackassistant.showoff.ShowoffSubject;
 import com.breakinblocks.modpackassistant.showoff.ShowoffTemplateFiles;
 import com.breakinblocks.modpackassistant.showoff.ShowoffView;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
 import net.minecraft.commands.arguments.TeamColorArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestSummonableEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -56,37 +58,37 @@ public final class ShowoffCommand {
     private ShowoffCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("showoff")
                 .requires(MAPermissions.GAMEMASTER)
                 .then(Commands.literal("structure")
                         .then(Commands.argument("template", IdentifierArgument.id())
-                                .suggests(ShowoffCommand::suggestTemplates)
+                                .suggests(SuggestionProviders.serverOnly(ShowoffCommand::suggestTemplates))
                                 .executes(context -> structure(context, IdentifierArgument.getId(context, "template")))))
                 .then(Commands.literal("file")
-                        .then(Commands.argument("name", StringArgumentType.string())
-                                .suggests(ShowoffCommand::suggestFiles)
-                                .executes(context -> file(context, StringArgumentType.getString(context, "name")))))
+                        .then(Commands.argument("name", StringArgument.string())
+                                .suggests(SuggestionProviders.serverOnly(ShowoffCommand::suggestFiles))
+                                .executes(context -> file(context, StringArgument.getString(context, "name")))))
                 .then(Commands.literal("entity")
-                        .then(Commands.argument("entity", ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
+                        .then(Commands.argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE))
+                                .suggests(SuggestSummonableEntities.suggestSummonableEntities())
                                 .executes(context -> entity(context, new CompoundTag()))
                                 .then(Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                         .executes(context -> entity(context, CompoundTagArgument.getCompoundTag(context, "nbt"))))))
                 .then(Commands.literal("player")
-                        .then(Commands.argument("player", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getServer().getPlayerNames(), builder))
-                                .executes(context -> player(context, StringArgumentType.getString(context, "player")))))
+                        .then(Commands.argument("player", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(server.getPlayerNames(), builder)))
+                                .executes(context -> player(context, StringArgument.getString(context, "player")))))
                 .then(Commands.literal("angle")
-                        .then(Commands.argument("yaw", FloatArgumentType.floatArg())
-                                .then(Commands.argument("pitch", FloatArgumentType.floatArg(ShowoffView.MIN_PITCH, ShowoffView.MAX_PITCH))
+                        .then(Commands.argument("yaw", FloatArgument.floatArg())
+                                .then(Commands.argument("pitch", FloatArgument.floatArg(ShowoffView.MIN_PITCH, ShowoffView.MAX_PITCH))
                                         .executes(ShowoffCommand::angle))))
                 .then(Commands.literal("zoom")
-                        .then(Commands.argument("zoom", FloatArgumentType.floatArg(ShowoffView.MIN_ZOOM, ShowoffView.MAX_ZOOM))
+                        .then(Commands.argument("zoom", FloatArgument.floatArg(ShowoffView.MIN_ZOOM, ShowoffView.MAX_ZOOM))
                                 .executes(ShowoffCommand::zoom)))
                 .then(Commands.literal("pan")
-                        .then(Commands.argument("x", FloatArgumentType.floatArg(-ShowoffView.MAX_PAN, ShowoffView.MAX_PAN))
-                                .then(Commands.argument("y", FloatArgumentType.floatArg(-ShowoffView.MAX_PAN, ShowoffView.MAX_PAN))
+                        .then(Commands.argument("x", FloatArgument.floatArg(-ShowoffView.MAX_PAN, ShowoffView.MAX_PAN))
+                                .then(Commands.argument("y", FloatArgument.floatArg(-ShowoffView.MAX_PAN, ShowoffView.MAX_PAN))
                                         .executes(ShowoffCommand::pan))))
                 .then(Commands.literal("reset")
                         .executes(ShowoffCommand::reset))
@@ -100,23 +102,23 @@ public final class ShowoffCommand {
                                 .executes(context -> background(context, ShowoffBackground.of(TeamColorArgument.getTeamColor(context, "color"))))))
                 .then(Commands.literal("screenshot")
                         .executes(context -> screenshot(context, "", 0, 0))
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .executes(context -> screenshot(context, StringArgumentType.getString(context, "name"), 0, 0))
-                                .then(Commands.argument("width", IntegerArgumentType.integer(ShowoffFiles.MIN_CAPTURE_SIZE, ShowoffFiles.MAX_CAPTURE_SIZE))
-                                        .then(Commands.argument("height", IntegerArgumentType.integer(ShowoffFiles.MIN_CAPTURE_SIZE, ShowoffFiles.MAX_CAPTURE_SIZE))
-                                                .executes(context -> screenshot(context, StringArgumentType.getString(context, "name"),
-                                                        IntegerArgumentType.getInteger(context, "width"),
-                                                        IntegerArgumentType.getInteger(context, "height")))))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(context -> screenshot(context, StringArgument.getString(context, "name"), 0, 0))
+                                .then(Commands.argument("width", IntegerArgument.integer(ShowoffFiles.MIN_CAPTURE_SIZE, ShowoffFiles.MAX_CAPTURE_SIZE))
+                                        .then(Commands.argument("height", IntegerArgument.integer(ShowoffFiles.MIN_CAPTURE_SIZE, ShowoffFiles.MAX_CAPTURE_SIZE))
+                                                .executes(context -> screenshot(context, StringArgument.getString(context, "name"),
+                                                        IntegerArgument.getInteger(context, "width"),
+                                                        IntegerArgument.getInteger(context, "height")))))))
                 .then(Commands.literal("close")
                         .executes(ShowoffCommand::close));
     }
 
-    private static CompletableFuture<Suggestions> suggestTemplates(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(context.getSource().getServer().getStructureTemplateManager().listTemplates(), builder);
+    private static CompletableFuture<Suggestions> suggestTemplates(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggestResource(server.getStructureTemplateManager().listTemplates(), builder);
     }
 
-    private static CompletableFuture<Suggestions> suggestFiles(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(ShowoffTemplateFiles.list().stream().map(StringArgumentType::escapeIfRequired), builder);
+    private static CompletableFuture<Suggestions> suggestFiles(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(ShowoffTemplateFiles.list().stream().map(StringArgumentType::escapeIfRequired), builder);
     }
 
     private static int structure(CommandContext<CommandSourceStack> context, Identifier id) throws CommandSyntaxException {
@@ -204,18 +206,18 @@ public final class ShowoffCommand {
     }
 
     private static int angle(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        ShowoffView view = ShowoffView.DEFAULT.withAngle(FloatArgumentType.getFloat(context, "yaw"), FloatArgumentType.getFloat(context, "pitch"));
+        ShowoffView view = ShowoffView.DEFAULT.withAngle(FloatArgument.getFloat(context, "yaw"), FloatArgument.getFloat(context, "pitch"));
         return control(context, new ShowoffViewPayload(ShowoffView.ANGLE, view),
                 Messages.SHOWOFF_ANGLE.get(format(view.yaw()), format(view.pitch())));
     }
 
     private static int zoom(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        ShowoffView view = ShowoffView.DEFAULT.withZoom(FloatArgumentType.getFloat(context, "zoom"));
+        ShowoffView view = ShowoffView.DEFAULT.withZoom(FloatArgument.getFloat(context, "zoom"));
         return control(context, new ShowoffViewPayload(ShowoffView.ZOOM, view), Messages.SHOWOFF_ZOOM.get(format(view.zoom())));
     }
 
     private static int pan(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        ShowoffView view = ShowoffView.DEFAULT.withPan(FloatArgumentType.getFloat(context, "x"), FloatArgumentType.getFloat(context, "y"));
+        ShowoffView view = ShowoffView.DEFAULT.withPan(FloatArgument.getFloat(context, "x"), FloatArgument.getFloat(context, "y"));
         return control(context, new ShowoffViewPayload(ShowoffView.PAN, view),
                 Messages.SHOWOFF_PAN.get(format(view.panX()), format(view.panY())));
     }

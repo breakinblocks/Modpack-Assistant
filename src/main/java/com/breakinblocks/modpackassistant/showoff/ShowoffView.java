@@ -32,10 +32,10 @@ public record ShowoffView(float yaw, float pitch, float zoom, float panX, float 
 
     public ShowoffView {
         yaw = Mth.wrapDegrees(yaw);
-        pitch = Mth.clamp(pitch, MIN_PITCH, MAX_PITCH);
-        zoom = Mth.clamp(zoom, MIN_ZOOM, MAX_ZOOM);
-        panX = Mth.clamp(panX, -MAX_PAN, MAX_PAN);
-        panY = Mth.clamp(panY, -MAX_PAN, MAX_PAN);
+        pitch = Math.clamp(pitch, MIN_PITCH, MAX_PITCH);
+        zoom = Math.clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+        panX = Math.clamp(panX, -MAX_PAN, MAX_PAN);
+        panY = Math.clamp(panY, -MAX_PAN, MAX_PAN);
     }
 
     public ShowoffView withAngle(float yaw, float pitch) {

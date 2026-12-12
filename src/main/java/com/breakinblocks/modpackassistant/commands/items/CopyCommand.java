@@ -5,7 +5,7 @@ import com.breakinblocks.modpackassistant.commands.CommandResults;
 import com.breakinblocks.modpackassistant.commands.MAPermissions;
 import com.breakinblocks.modpackassistant.net.MANetworking;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
@@ -24,12 +24,12 @@ public final class CopyCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("copy")
                 .requires(MAPermissions.ITEM_INSPECTION)
-                .then(Commands.argument("source", StringArgumentType.word())
-                        .suggests(ItemSource::suggest)
-                        .executes(context -> copy(context.getSource(), StringArgumentType.getString(context, "source"), null))
-                        .then(Commands.argument("format", StringArgumentType.word())
-                                .suggests(OutputFormat::suggest)
-                                .executes(context -> copy(context.getSource(), StringArgumentType.getString(context, "source"), StringArgumentType.getString(context, "format")))));
+                .then(Commands.argument("source", StringArgument.word())
+                        .suggests(ItemSource.suggestions())
+                        .executes(context -> copy(context.getSource(), StringArgument.getString(context, "source"), null))
+                        .then(Commands.argument("format", StringArgument.word())
+                                .suggests(OutputFormat.suggestions())
+                                .executes(context -> copy(context.getSource(), StringArgument.getString(context, "source"), StringArgument.getString(context, "format")))));
     }
 
     private static int copy(CommandSourceStack source, String sourceName, @Nullable String formatName) throws CommandSyntaxException {
@@ -47,7 +47,7 @@ public final class CopyCommand {
             return CommandResults.fail(source, Messages.NO_ITEM.get(player.getName()));
         }
 
-        String output = format.write(items, source.registryAccess());
+        String output = format.write(items, source.holderLookups());
         if (output.length() > SetClipboardPayload.MAX_TEXT_LENGTH) {
             return CommandResults.fail(source, Messages.CLIPBOARD_TOO_LARGE.get(output.length(), SetClipboardPayload.MAX_TEXT_LENGTH));
         }

@@ -184,12 +184,14 @@ final class ShowoffScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, width, height, BACKDROP);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (yawSlider != null && pitchSlider != null) {
             yawSlider.sync();
             pitchSlider.sync();
@@ -228,11 +230,11 @@ final class ShowoffScreen extends Screen {
             graphics.text(font, hint, previewLeft, footerTop, MUTED);
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
         if (equipmentOpen) {
             extractEquipmentOverlay(graphics, mouseX, mouseY);
             if (pickerSlot != null && pickerSearch != null) {
-                pickerSearch.extractRenderState(graphics, mouseX, mouseY, a);
+                pickerSearch.extractRenderState(graphics);
             }
         }
     }

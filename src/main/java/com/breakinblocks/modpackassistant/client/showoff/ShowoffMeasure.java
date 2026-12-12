@@ -133,7 +133,8 @@ final class ShowoffMeasure {
             throw e;
         }
         try {
-            encoder.copyTextureToBuffer(color, readback, 0L, () -> {
+            encoder.copyTextureToBuffer(color, readback, 0L, 0);
+            RenderSystem.queueFencedTask(() -> {
                 try (resources) {
                     if (!attempt.active()) {
                         return;
@@ -150,7 +151,7 @@ final class ShowoffMeasure {
                         throw e;
                     }
                 }
-            }, 0);
+            });
         } catch (RuntimeException e) {
             resources.closeAfterFailure(e);
             throw e;

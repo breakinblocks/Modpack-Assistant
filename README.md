@@ -1,6 +1,6 @@
 # Modpack Assistant
 
-Server-side commands for modpack development and server administration on NeoForge 26.3.
+Server-side commands for modpack development and server administration on NeoForge 26.4.
 World inspection, region editing, loot and spawn simulation, recipe and tag audits, and the usual
 admin conveniences, plus a preview screen for showing off structures and entities. No blocks or
 items. Vanilla clients work with every feature except the showoff preview, which needs the mod on the
@@ -125,7 +125,8 @@ side. Ore scans, block searches, and mining simulations only inspect chunks load
 job runs; skipped chunks are reported. Block searches count every match but retain at most
 `max_locate_results` (default 10,000), keeping the nearest matches. Reports use unique filenames
 and never overwrite an existing report. Ore scan height bands are normalized and clamped to
-the dimension; a band entirely outside its build height is rejected.
+the dimension; a band entirely outside its build height is rejected. Ore scans, mining simulations,
+and the ore filters for `clear` use the `#minecraft:ores` block tag.
 
 `drain` rechecks the fluid type before removing each scanned position, leaving replacement
 fluids of a different type untouched.
@@ -573,7 +574,7 @@ directories, the structure grab defaults, the showoff template cap, and the job 
 
 ## Development verification
 
-This branch targets Minecraft 26.3, NeoForge 26.3.0.115, and Java 25.
+This branch targets Minecraft 26.4, NeoForge 26.4.0.21-beta, and Java 25.
 
 ## License
 

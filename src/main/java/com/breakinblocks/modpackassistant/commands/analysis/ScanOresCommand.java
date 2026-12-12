@@ -12,7 +12,7 @@ import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.report.ReportWriter;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -47,19 +47,19 @@ public final class ScanOresCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build(String literal) {
         return Commands.literal(literal)
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("chunk_radius", IntegerArgumentType.integer(0))
+                .then(Commands.argument("chunk_radius", IntegerArgument.integer(0))
                         .executes(context -> scan(context, OptionalInt.empty(), OptionalInt.empty()))
-                        .then(Commands.argument("min_y", IntegerArgumentType.integer())
-                                .executes(context -> scan(context, OptionalInt.of(IntegerArgumentType.getInteger(context, "min_y")), OptionalInt.empty()))
-                                .then(Commands.argument("max_y", IntegerArgumentType.integer())
-                                        .executes(context -> scan(context, OptionalInt.of(IntegerArgumentType.getInteger(context, "min_y")), OptionalInt.of(IntegerArgumentType.getInteger(context, "max_y")))))));
+                        .then(Commands.argument("min_y", IntegerArgument.integer())
+                                .executes(context -> scan(context, OptionalInt.of(IntegerArgument.getInteger(context, "min_y")), OptionalInt.empty()))
+                                .then(Commands.argument("max_y", IntegerArgument.integer())
+                                        .executes(context -> scan(context, OptionalInt.of(IntegerArgument.getInteger(context, "min_y")), OptionalInt.of(IntegerArgument.getInteger(context, "max_y")))))));
     }
 
     private static int scan(CommandContext<CommandSourceStack> context, OptionalInt minArg, OptionalInt maxArg) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = CommandResults.player(source);
         ServerLevel level = source.getLevel();
-        int radius = IntegerArgumentType.getInteger(context, "chunk_radius");
+        int radius = IntegerArgument.getInteger(context, "chunk_radius");
         RegionGeometry region = RegionCommands.region(source, player, radius, MAConfig.maxScanRadius(), "max_scan_radius");
         if (region == null) {
             return 0;

@@ -6,7 +6,7 @@ import com.breakinblocks.modpackassistant.config.MAConfig;
 import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -39,11 +39,11 @@ public final class DrainCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("drain")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("radius", IntegerArgumentType.integer(1, MAX_RADIUS))
-                        .executes(context -> drain(context.getSource(), CommandResults.player(context.getSource()).blockPosition(), IntegerArgumentType.getInteger(context, "radius"))))
+                .then(Commands.argument("radius", IntegerArgument.integer(1, MAX_RADIUS))
+                        .executes(context -> drain(context.getSource(), CommandResults.player(context.getSource()).blockPosition(), IntegerArgument.getInteger(context, "radius"))))
                 .then(Commands.argument("location", BlockPosArgument.blockPos())
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(1, MAX_RADIUS))
-                                .executes(context -> drain(context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "location"), IntegerArgumentType.getInteger(context, "radius")))));
+                        .then(Commands.argument("radius", IntegerArgument.integer(1, MAX_RADIUS))
+                                .executes(context -> drain(context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "location"), IntegerArgument.getInteger(context, "radius")))));
     }
 
     private static int drain(CommandSourceStack source, BlockPos requested, int radius) throws CommandSyntaxException {
@@ -121,7 +121,7 @@ public final class DrainCommand {
                         continue;
                     }
                     FluidState state = level.getFluidState(neighbour);
-                    if (state.isEmpty() || !state.getType().isSame(fluid)) {
+                    if (state.isEmpty() || !state.is(fluid)) {
                         continue;
                     }
                     visited.add(key);
@@ -151,7 +151,7 @@ public final class DrainCommand {
             for (int i = from; i < to; i++) {
                 cursor.set(found.getLong(i));
                 BlockState state = level.getBlockState(cursor);
-                if (state.getFluidState().isEmpty() || !state.getFluidState().getType().isSame(fluid)) {
+                if (state.getFluidState().isEmpty() || !state.getFluidState().is(fluid)) {
                     continue;
                 }
                 if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {

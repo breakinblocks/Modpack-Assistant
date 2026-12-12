@@ -5,7 +5,7 @@ import com.breakinblocks.modpackassistant.jobs.ChunkAccessor;
 import com.breakinblocks.modpackassistant.jobs.Run;
 import com.breakinblocks.modpackassistant.jobs.RunScheduler;
 import com.breakinblocks.modpackassistant.util.Messages;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -38,20 +38,20 @@ public final class ChunkThroughputCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("chunkthroughput")
                 .requires(MAPermissions.GAMEMASTER)
-                .then(Commands.argument("radius", IntegerArgumentType.integer(0, MAX_RADIUS))
+                .then(Commands.argument("radius", IntegerArgument.integer(0, MAX_RADIUS))
                         .executes(context -> throughput(context, Integer.MIN_VALUE, Integer.MIN_VALUE))
-                        .then(Commands.argument("x", IntegerArgumentType.integer())
-                                .executes(context -> throughput(context, IntegerArgumentType.getInteger(context, "x"), Integer.MIN_VALUE))
-                                .then(Commands.argument("z", IntegerArgumentType.integer())
+                        .then(Commands.argument("x", IntegerArgument.integer())
+                                .executes(context -> throughput(context, IntegerArgument.getInteger(context, "x"), Integer.MIN_VALUE))
+                                .then(Commands.argument("z", IntegerArgument.integer())
                                         .executes(context -> throughput(context,
-                                                IntegerArgumentType.getInteger(context, "x"),
-                                                IntegerArgumentType.getInteger(context, "z"))))));
+                                                IntegerArgument.getInteger(context, "x"),
+                                                IntegerArgument.getInteger(context, "z"))))));
     }
 
     private static int throughput(CommandContext<CommandSourceStack> context, int xArg, int zArg) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerLevel level = source.getLevel();
-        int radius = IntegerArgumentType.getInteger(context, "radius");
+        int radius = IntegerArgument.getInteger(context, "radius");
 
         ChunkPos center;
         if (xArg != Integer.MIN_VALUE && zArg != Integer.MIN_VALUE) {

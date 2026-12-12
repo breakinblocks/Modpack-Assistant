@@ -186,7 +186,8 @@ final class ShowoffCapture {
             readback = device.createBuffer(() -> "Showoff capture readback", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST,
                     (long) width * height * color.getFormat().blockSize());
             resources.readback(readback);
-            encoder.copyTextureToBuffer(color, readback, 0L, () -> {
+            encoder.copyTextureToBuffer(color, readback, 0L, 0);
+            RenderSystem.queueFencedTask(() -> {
                 NativeImage image = null;
                 try (resources) {
                     try (GpuBufferSlice.MappedView mapped = readback.map(true, false)) {
@@ -214,7 +215,7 @@ final class ShowoffCapture {
                 } else {
                     writeHeadless(captured, request.file(), result);
                 }
-            }, 0);
+            });
         } catch (RuntimeException e) {
             resources.closeAfterFailure(e);
             throw e;

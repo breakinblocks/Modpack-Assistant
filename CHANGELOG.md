@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.4-1.0.9
+
+- Ported Modpack Assistant to Minecraft 26.4 and NeoForge 26.4.0.21-beta.
+
 ## 26.3-1.0.9
 
 First release for Minecraft 26.3 and NeoForge 26.3.0.115

@@ -78,8 +78,7 @@ public final class ShowoffTemplateFiles {
                 ? NbtUtils.snbtToStructure(Files.readString(file, StandardCharsets.UTF_8))
                 : NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         int version = NbtUtils.getDataVersion(raw, DEFAULT_DATA_VERSION);
-        StructureTemplate template = new StructureTemplate();
-        template.load(server.registryAccess().lookupOrThrow(Registries.BLOCK),
+        StructureTemplate template = StructureTemplate.load(server.registryAccess().lookupOrThrow(Registries.BLOCK),
                 DataFixTypes.STRUCTURE.updateToCurrentVersion(server.getFixerUpper(), raw, version));
         return template.save(new CompoundTag());
     }
