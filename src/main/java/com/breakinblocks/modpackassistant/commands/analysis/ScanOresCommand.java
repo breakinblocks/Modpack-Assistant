@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -31,7 +32,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.util.List;
-import java.util.Objects;
 import java.util.OptionalInt;
 
 public final class ScanOresCommand {
@@ -122,8 +122,8 @@ public final class ScanOresCommand {
     }
 
     static MutableComponent line(OreScan.Entry entry, int index) {
-        int white = index % 2 == 0 ? Objects.requireNonNull(ChatFormatting.WHITE.getColor()) : ALT_WHITE;
-        int yellow = index % 2 == 0 ? Objects.requireNonNull(ChatFormatting.YELLOW.getColor()) : ALT_YELLOW;
+        int white = index % 2 == 0 ? TextColor.WHITE.getValue() : ALT_WHITE;
+        int yellow = index % 2 == 0 ? TextColor.YELLOW.getValue() : ALT_YELLOW;
         Style bracket = Style.EMPTY.withColor(yellow);
         Style count = bracket.withHoverEvent(new HoverEvent.ShowText(Messages.SCAN_PERCENT.get(PERCENT.format(entry.percent()))));
         return Component.empty()

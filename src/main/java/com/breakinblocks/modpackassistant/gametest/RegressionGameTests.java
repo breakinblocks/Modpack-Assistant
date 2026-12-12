@@ -29,7 +29,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -289,8 +289,8 @@ public final class RegressionGameTests {
 
     public static void spawnPacksUseDeclaredRange(GameTestHelper helper) {
         RandomSource random = RandomSource.create(123);
-        var singleton = new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE, 1, 1);
-        var large = new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE, 6, 9);
+        var singleton = new MobSpawnSettings.SpawnerData(EntityTypes.ZOMBIE, 1, 1);
+        var large = new MobSpawnSettings.SpawnerData(EntityTypes.ZOMBIE, 6, 9);
         var seen = new HashSet<Integer>();
         for (int i = 0; i < 1000; i++) {
             helper.assertTrue(SpawnSimulator.groupSize(singleton, random) == 1, "singleton pack must remain one");
@@ -386,7 +386,7 @@ public final class RegressionGameTests {
         helper.assertFalse(RunScheduler.isBusy(), "scheduler should be idle");
         List<Creeper> entities = new ArrayList<>();
         for (int i = 0; i < 260; i++) {
-            Creeper entity = helper.spawn(EntityType.CREEPER, new BlockPos(4, 1, 4));
+            Creeper entity = helper.spawn(EntityTypes.CREEPER, new BlockPos(4, 1, 4));
             entity.setNoAi(true);
             entities.add(entity);
         }

@@ -5,23 +5,25 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientMannequin;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.world.entity.EntityEquipment;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.server.players.ProfileResolver;
-import net.minecraft.util.Util;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.jspecify.annotations.Nullable;
@@ -51,11 +53,11 @@ final class PlayerShowoff {
         if (minecraft.level == null) {
             throw new IllegalStateException("Cannot create a player showoff without a client level");
         }
-        Mannequin created = EntityType.MANNEQUIN.create(minecraft.level, EntitySpawnReason.COMMAND);
+        Mannequin created = EntityTypes.MANNEQUIN.create(minecraft.level, EntitySpawnReason.COMMAND);
         if (!(created instanceof ClientMannequin clientMannequin)) {
             throw new IllegalStateException("Minecraft did not create a client mannequin");
         }
-        mannequin = clientMannequin;
+        mannequin = SceneBuilder.assignPreviewId(clientMannequin);
         skinFromMannequin = false;
         sourceTag = null;
         selectedSkin = ClientMannequin.DEFAULT_SKIN;
@@ -71,8 +73,8 @@ final class PlayerShowoff {
             EntityEquipment.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), equipmentTag)
                     .result().orElseThrow(() -> new IllegalArgumentException("Invalid mannequin equipment NBT"));
         }
-        net.minecraft.world.entity.Entity loaded = EntityType.loadEntityRecursive(
-                EntityType.MANNEQUIN, loadTag, level, EntitySpawnReason.COMMAND, entity -> entity);
+        Entity loaded = EntityType.loadEntityRecursive(
+                EntityTypes.MANNEQUIN, loadTag, level, EntitySpawnReason.COMMAND, SceneBuilder::assignPreviewId);
         if (!(loaded instanceof ClientMannequin clientMannequin)) {
             throw new IllegalArgumentException("Showoff entity NBT did not produce a client mannequin");
         }
@@ -215,7 +217,7 @@ final class PlayerShowoff {
         }, minecraft);
     }
 
-    void render(PoseStack poseStack, SubmitNodeStorage storage, CameraRenderState camera) {
+    void render(PoseStack poseStack, SubmitNodeCollector storage, CameraRenderState camera) {
         ensureOpen();
         if (skinFromMannequin) {
             selectedSkin = mannequin.getSkin();

@@ -32,6 +32,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -57,6 +58,9 @@ import java.util.Optional;
 final class SceneBuilder {
     private static final double MIN_ENTITY_SIZE = 0.5;
 
+    // Detached client entities never receive a spawn packet with a server-assigned ID.
+    private static int nextPreviewId = -1;
+
     private final Minecraft minecraft = Minecraft.getInstance();
     private final ClientLevel level;
     private final boolean strict;
@@ -69,6 +73,12 @@ final class SceneBuilder {
     private SceneBuilder(ClientLevel level, boolean strict) {
         this.level = level;
         this.strict = strict;
+    }
+
+    static <T extends Entity> T assignPreviewId(T entity) {
+        entity.setId(nextPreviewId);
+        nextPreviewId = nextPreviewId == Integer.MIN_VALUE ? -1 : nextPreviewId - 1;
+        return entity;
     }
 
     static ShowoffScene structure(CompoundTag data, ClientLevel level) {
@@ -166,7 +176,7 @@ final class SceneBuilder {
         if (type.isEmpty()) {
             return null;
         }
-        Entity root = EntityType.loadEntityRecursive(type.get(), nbt, level, EntitySpawnReason.COMMAND, entity -> entity);
+        Entity root = EntityType.loadEntityRecursive(type.get(), nbt, level, EntitySpawnReason.COMMAND, SceneBuilder::assignPreviewId);
         if (root == null) {
             return null;
         }
@@ -302,8 +312,9 @@ final class SceneBuilder {
         tag.put("Pos", posTag);
         tag.remove("UUID");
         try {
-            EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag), level, EntitySpawnReason.STRUCTURE)
+            EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag), level, new EntitySpawnRequest(EntitySpawnReason.STRUCTURE, false))
                     .ifPresentOrElse(entity -> {
+                        assignPreviewId(entity);
                         entity.snapTo(pos.x, pos.y, pos.z, entity.getYRot(), entity.getXRot());
                         entity.setYBodyRot(entity.getYRot());
                         entity.setYHeadRot(entity.getYRot());

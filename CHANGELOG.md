@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.2-1.0.9
+
+- Ported Modpack Assistant to Minecraft 26.2 and NeoForge 26.2.0.95.
+
 ## 26.1.2-1.0.9
 
 ### Added

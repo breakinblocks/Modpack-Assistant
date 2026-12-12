@@ -3,29 +3,29 @@ package com.breakinblocks.modpackassistant.client.showoff;
 import com.breakinblocks.modpackassistant.showoff.ShowoffBackground;
 import com.breakinblocks.modpackassistant.showoff.ShowoffView;
 import com.breakinblocks.modpackassistant.util.Messages;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-import java.util.Locale;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 final class ShowoffScreen extends Screen {
@@ -286,7 +286,7 @@ final class ShowoffScreen extends Screen {
     }
 
     private void extractSwatches(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        List<ChatFormatting> swatches = ShowoffBackground.SWATCHES;
+        List<TeamColor> swatches = ShowoffBackground.SWATCHES;
         int background = session.background();
         for (int i = 0; i < swatches.size(); i++) {
             int x = swatchLeft(i);
@@ -303,7 +303,7 @@ final class ShowoffScreen extends Screen {
 
         int hovered = swatchAt(mouseX, mouseY);
         if (hovered >= 0) {
-            graphics.setTooltipForNextFrame(font, Component.literal(swatches.get(hovered).getName()), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, Component.literal(swatches.get(hovered).getSerializedName()), mouseX, mouseY);
         }
     }
 

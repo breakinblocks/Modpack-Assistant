@@ -29,11 +29,11 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.TeamColorArgument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -96,8 +96,8 @@ public final class ShowoffCommand {
                         .then(Commands.literal("hex")
                                 .then(Commands.argument("rgb", HexColorArgument.hexColor())
                                         .executes(context -> background(context, ShowoffBackground.opaque(HexColorArgument.getHexColor(context, "rgb"))))))
-                        .then(Commands.argument("color", ColorArgument.color())
-                                .executes(context -> background(context, ShowoffBackground.of(ColorArgument.getColor(context, "color"))))))
+                        .then(Commands.argument("color", TeamColorArgument.teamColor())
+                                .executes(context -> background(context, ShowoffBackground.of(TeamColorArgument.getTeamColor(context, "color"))))))
                 .then(Commands.literal("screenshot")
                         .executes(context -> screenshot(context, "", 0, 0))
                         .then(Commands.argument("name", StringArgumentType.word())

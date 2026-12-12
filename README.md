@@ -1,6 +1,6 @@
 # Modpack Assistant
 
-Server-side commands for modpack development and server administration on NeoForge 26.1.2.
+Server-side commands for modpack development and server administration on NeoForge 26.2.
 World inspection, region editing, loot and spawn simulation, recipe and tag audits, and the usual
 admin conveniences, plus a preview screen for showing off structures and entities. No blocks or
 items. Vanilla clients work with every feature except the showoff preview, which needs the mod on the
@@ -573,10 +573,9 @@ directories, the structure grab defaults, the showoff template cap, and the job 
 
 ## Development verification
 
-This branch targets Minecraft 26.1.2, NeoForge 26.1.2.73, and Java 25. Run `./gradlew build`,
+This branch targets Minecraft 26.2, NeoForge 26.2.0.95, and Java 25. Run `./gradlew build`,
 `./gradlew runClientData` after message/tag changes, and `./gradlew runGameTestServer` for
-regression tests. GameTests use the isolated `run-gametest-26.1.2` directory; add
-`-x cleanGameTestWorld` to retain its existing test world.
+regression tests. GameTests recreate the test world under `run-gametest-26.2/gametestserver/`.
 
 ## License
 
