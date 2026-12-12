@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.3-1.0.10
+
+- Added instance-wide datapacks and TOML policies for default selection, required packs and
+  conflict priority. Local resource packs support required selection, ordered pins and
+  per-pack compatibility overrides.
+
 ## 26.3-1.0.9
 
 First release for Minecraft 26.3 and NeoForge 26.3.0.115

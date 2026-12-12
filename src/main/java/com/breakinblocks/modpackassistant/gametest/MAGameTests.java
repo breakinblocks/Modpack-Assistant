@@ -32,6 +32,7 @@ public final class MAGameTests {
 
     @SubscribeEvent
     public static void registerTests(RegisterGameTestsEvent event) {
+        register(event, "configured_pack_order", PackOrderGameTests::configuredOrderSurvivesSavedSelections, 100);
         registerChecked(event, "registry_audits_resume_at_their_budgets", RegressionGameTests::registryAuditsResumeAtTheirBudgets, 20000);
         registerChecked(event, "unreadable_recipe_displays_are_skipped", RegressionGameTests::unreadableRecipeDisplaysAreSkipped, 100);
         registerChecked(event, "shaped_recipe_holes_retain_their_layout", RegressionGameTests::shapedRecipeHolesRetainTheirLayout, 100);

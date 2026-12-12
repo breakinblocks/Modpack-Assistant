@@ -2,6 +2,8 @@ package com.breakinblocks.modpackassistant;
 
 import com.breakinblocks.modpackassistant.config.MAClientConfig;
 import com.breakinblocks.modpackassistant.config.MAConfig;
+import com.breakinblocks.modpackassistant.config.PackConfig;
+import com.breakinblocks.modpackassistant.packs.PackPolicySource;
 import com.breakinblocks.modpackassistant.gametest.MAGameTests;
 import com.breakinblocks.modpackassistant.jobs.ChunkAccessor;
 import com.mojang.logging.LogUtils;
@@ -25,6 +27,8 @@ public class ModpackAssistant {
     public ModpackAssistant(IEventBus eventBus, ModContainer container, Dist dist) {
         ChunkAccessor.TICKET_TYPES.register(eventBus);
         MAGameTests.TEST_INSTANCE_TYPES.register(eventBus);
+        container.registerConfig(ModConfig.Type.STARTUP, PackConfig.SPEC, PackConfig.FILE);
+        eventBus.addListener(PackPolicySource::register);
         container.registerConfig(ModConfig.Type.LOCAL, MAConfig.SPEC);
         if (dist.isClient()) {
             container.registerConfig(ModConfig.Type.CLIENT, MAClientConfig.SPEC);
