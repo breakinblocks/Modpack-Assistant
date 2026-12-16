@@ -1,19 +1,16 @@
 package com.breakinblocks.modpackassistant.gametest;
 
 import com.breakinblocks.modpackassistant.ModpackAssistant;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.function.Consumer;
 
@@ -21,13 +18,12 @@ import java.util.function.Consumer;
 public final class MAGameTests {
     private static final Identifier EMPTY_STRUCTURE = ModpackAssistant.id("empty");
 
-    public static final DeferredRegister<MapCodec<? extends GameTestInstance>> TEST_INSTANCE_TYPES =
-            DeferredRegister.create(Registries.TEST_INSTANCE_TYPE, ModpackAssistant.MOD_ID);
-
-    public static final DeferredHolder<MapCodec<? extends GameTestInstance>, MapCodec<DirectGameTestInstance>> DIRECT_TYPE =
-            TEST_INSTANCE_TYPES.register("direct", () -> DirectGameTestInstance.CODEC);
-
     private MAGameTests() {
+    }
+
+    @SubscribeEvent
+    public static void registerTestInstanceType(RegisterEvent event) {
+        event.register(Registries.TEST_INSTANCE_TYPE, ModpackAssistant.id("direct"), () -> DirectGameTestInstance.CODEC);
     }
 
     @SubscribeEvent
