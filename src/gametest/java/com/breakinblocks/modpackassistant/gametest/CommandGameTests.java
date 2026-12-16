@@ -130,21 +130,23 @@ public final class CommandGameTests {
         });
     }
 
-    @GameTest(batch = "command_killAll", template = EMPTY, timeoutTicks = 100)
+    @GameTest(batch = "command_killAll", template = EMPTY, timeoutTicks = 600)
     public static void killAllSkipsProtectedAndPlayers(GameTestHelper helper) {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(4, 1, 4));
         Minecart cart = helper.spawn(EntityType.MINECART, new BlockPos(6, 1, 4));
         ServerPlayer player = CoreGameTests.fakePlayer(helper, new BlockPos(8, 1, 8));
-        CoreGameTests.run(helper, CoreGameTests.source(player), "mpa kill all");
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(zombie.isRemoved(), "zombie should be removed");
-            helper.assertFalse(cart.isRemoved(), "minecart is tag protected and should survive");
-            CoreGameTests.run(helper, CoreGameTests.source(player), "mpa kill by minecraft:minecart");
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(cart.isRemoved(), "kill by should bypass the protection tag");
-                helper.succeed();
-            });
-        });
+        CommandSourceStack source = CoreGameTests.source(player);
+        CoreGameTests.run(helper, source, "mpa kill all");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(RunScheduler.isBusy(), "waiting for bulk entity removal"))
+                .thenExecute(() -> {
+                    helper.assertTrue(zombie.isRemoved(), "zombie should be removed");
+                    helper.assertFalse(cart.isRemoved(), "minecart is tag protected and should survive");
+                    CoreGameTests.run(helper, source, "mpa kill by minecraft:minecart");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(RunScheduler.isBusy(), "waiting for targeted entity removal"))
+                .thenExecute(() -> helper.assertTrue(cart.isRemoved(), "kill by should bypass the protection tag"))
+                .thenSucceed();
     }
 
     @GameTest(batch = "command_tpd", template = EMPTY, timeoutTicks = 200000)

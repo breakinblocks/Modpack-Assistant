@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.1-1.0.11
+
+- Release JARs now exclude GameTest classes and test structures. The GameTest development run still loads the full suite.
+
 ## 1.20.1-1.0.10
 
 - Added instance-wide datapacks and TOML policies for default selection, required packs and

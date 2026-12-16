@@ -39,6 +39,13 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
 
@@ -79,6 +86,7 @@ legacyForge {
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
@@ -162,7 +170,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.register('copyGameTestStructures', Copy) {
-    from "src/main/resources/data/${mod_id}/gametest/structures"
+    from "src/gametest/resources/data/${mod_id}/gametest/structures"
     into "run-gametest/gameteststructures"
     include '*.snbt'
 }
